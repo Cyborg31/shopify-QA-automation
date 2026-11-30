@@ -24,7 +24,7 @@ export default defineConfig({
 
     // Our actual tests
     {
-      name: 'chromium',
+      name: 'chrome',
       testDir: './tests',
       use: {
         ...devices['Desktop Chrome'],
