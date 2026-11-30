@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
 
+  workers: 2,
+
   fullyParallel: true,
 
   reporter: 'html',
