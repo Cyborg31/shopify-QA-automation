@@ -13,6 +13,12 @@ export default defineConfig({
 
     projects: [
 
+        // API tests - independent of browser authentication
+        {
+            name: 'api',
+            testDir: './tests/api-tests',
+        },
+
         // Chrome authentication setup
         {
             name: 'chrome-setup',
@@ -28,7 +34,7 @@ export default defineConfig({
         // Chrome UI tests
         {
             name: 'chrome',
-            testDir: './tests',
+            testDir: './tests/ui-tests',
             use: {
                 ...devices['Desktop Chrome'],
                 channel: 'chrome',
@@ -55,7 +61,7 @@ export default defineConfig({
         // Firefox UI tests
         {
             name: 'firefox',
-            testDir: './tests',
+            testDir: './tests/ui-tests',
             use: {
                 ...devices['Desktop Firefox'],
                 baseURL: process.env.SHOPIFY_STORE_URL,
@@ -81,7 +87,7 @@ export default defineConfig({
         // WebKit UI tests
         {
             name: 'webkit',
-            testDir: './tests',
+            testDir: './tests/ui-tests',
             use: {
                 ...devices['Desktop Safari'],
                 baseURL: process.env.SHOPIFY_STORE_URL,
