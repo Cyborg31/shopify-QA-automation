@@ -14,8 +14,15 @@ test('authenticate with Shopify storefront', async ({ page }) => {
     // Confirm the password page has disappeared
     await expect(passwordField).toHaveCount(0);
 
-    // Save authenticated browser session
+    // Determine the browser from the project name
+    const projectName = test.info().project.name;
+
+    const browserName = projectName.replace('-setup', '');
+
+    // Save a separate authenticated session for each browser
+    const storageStatePath = `playwright/.auth/shopify-${browserName}.json`;
+
     await page.context().storageState({
-        path: 'playwright/.auth/shopify.json',
+        path: storageStatePath,
     });
 });

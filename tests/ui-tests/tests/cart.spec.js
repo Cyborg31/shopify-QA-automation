@@ -20,9 +20,11 @@ test.describe('Cart Page', () => {
         await productPage.selectColor(product.color);
         await productPage.addToCart();
 
-        // Wait for the notification so we know the item was added before opening the cart
-        await expect(productPage.cartNotification).toBeVisible();
-        await productPage.viewCartButton.click();
+        // Wait for the popup showing the product, so we know the item was added
+        await expect(productPage.notificationName).toHaveText(product.name);
+
+        // Go straight to the cart page
+        await page.goto('/cart');
     });
 
     test('should display the correct product and variant details in cart', async () => {
@@ -64,9 +66,6 @@ test.describe('Cart Page', () => {
 
     test('should keep cart items and quantity after page refresh', async ({ page }) => {
         await cartPage.increaseQuantity();
-
-        // The cart saves the new quantity in the background. The total only changes
-        // once it is saved, so wait for it before reloading (a reload would cancel the save).
         await expect(cartPage.itemTotal).toHaveText(product.priceForTwo);
 
         await page.reload();
