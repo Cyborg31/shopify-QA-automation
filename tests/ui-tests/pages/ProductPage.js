@@ -3,60 +3,52 @@ export default class ProductPage {
         this.page = page;
 
         // Product information
-        this.productTitle = page.locator('.product__title h1');
-        this.productPrice = page.locator('.price__regular .price-item--regular');
-        this.productImage = page.locator('.product__media img');
-        this.productInfo = page.locator('section[id^="ProductInfo-"]');
-        this.variantSelector = this.productInfo.locator('variant-selects').first();
+        this.title = page.getByRole('heading', { level: 1 });
+        this.price = page.locator('.price__regular .price-item--regular');
+        this.image = page.locator('.product__media img').first();
 
-        // Product variants
-        this.sizeOptions = page.locator('variant-selects input[name^="Size-"]');
+        // The page has more than one variant-selects element, so use the one in the product info section
+        this.variants = page.locator('section[id^="ProductInfo-"] variant-selects').first();
 
         // Quantity
-        this.quantityInput = page.locator('.quantity__input');
-        this.increaseQuantityButton = page.locator('button[name="plus"]');
-        this.decreaseQuantityButton = page.locator('button[name="minus"]');
+        this.quantity = page.getByRole('spinbutton');
+        this.plusButton = page.getByRole('button', { name: /increase quantity/i });
+        this.minusButton = page.getByRole('button', { name: /decrease quantity/i });
 
         // Add to cart
-        this.addToCartButton = page.locator('button[name="add"]');
+        this.addToCartButton = page.getByRole('button', { name: 'Add to cart' });
 
-        // Cart notification
+        // Cart notification (the popup that appears after adding to cart)
         this.cartNotification = page.locator('#cart-notification');
-        this.cartProductName = page.locator('.cart-notification-product__name');
-        this.cartProductDetails = page.locator('#cart-notification-product .product-option');
+        this.notificationName = page.locator('.cart-notification-product__name');
+        this.notificationVariants = page.locator('#cart-notification-product .product-option');
         this.viewCartButton = page.locator('#cart-notification-button');
     }
 
+    // Size and color are radio buttons, found by their value attribute
     getSizeOption(size) {
-        return this.variantSelector.locator(
-            `input[name^="Size-"][value="${size}"]`
-        );
-    }
-
-    async selectSize(size) {
-        await this.getSizeOption(size)
-            .locator('+ label')
-            .click();
+        return this.variants.locator(`input[name^="Size-"][value="${size}"]`);
     }
 
     getColorOption(color) {
-        return this.variantSelector.locator(
-            `input[name^="Color-"][value="${color}"]`
-        );
+        return this.variants.locator(`input[name^="Color-"][value="${color}"]`);
+    }
+
+    // The radio inputs are visually hidden, so we click the label right after each one ('+ label')
+    async selectSize(size) {
+        await this.getSizeOption(size).locator('+ label').click();
     }
 
     async selectColor(color) {
-        await this.getColorOption(color)
-            .locator('+ label')
-            .click();
+        await this.getColorOption(color).locator('+ label').click();
     }
 
     async increaseQuantity() {
-        await this.increaseQuantityButton.click();
+        await this.plusButton.click();
     }
 
     async decreaseQuantity() {
-        await this.decreaseQuantityButton.click();
+        await this.minusButton.click();
     }
 
     async addToCart() {

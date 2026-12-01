@@ -1,71 +1,60 @@
-import { test, expect } from "@playwright/test"
-import CatalogPage from "../pages/CatalogPage";
-import ProductPage from "../pages/ProductPage";
+import { test, expect } from '@playwright/test';
+import CatalogPage from '../pages/CatalogPage';
+import ProductPage from '../pages/ProductPage';
+import { product } from '../data/testData';
 
 test.describe('Product Page', () => {
-    let catalogPage;
     let productPage;
 
     test.beforeEach(async ({ page }) => {
-        catalogPage = new CatalogPage(page);
-        await catalogPage.goto();
-
-        const firstProduct = catalogPage.productCards.nth(0);
-        await catalogPage.clickProduct(firstProduct);
-
+        const catalogPage = new CatalogPage(page);
         productPage = new ProductPage(page);
+
+        await catalogPage.goto();
+        await catalogPage.openProduct(catalogPage.productCards.first());
     });
 
     test('should display correct product information', async () => {
-        await expect(productPage.productTitle).toHaveText(`"Don't Panic" Graphic Tee`);
-        await expect(productPage.productPrice).toContainText('$27.99');
-        await expect(productPage.productImage).toBeVisible();
+        await expect(productPage.title).toHaveText(product.name);
+        await expect(productPage.price).toContainText(product.price);
+        await expect(productPage.image).toBeVisible();
     });
 
-    test('should allow customers to select a different size', async () => {
-        await productPage.selectSize('M');
+    test('should allow customers to select a size', async () => {
+        await productPage.selectSize(product.size);
 
-        await expect(productPage.getSizeOption('M')).toBeChecked();
+        await expect(productPage.getSizeOption(product.size)).toBeChecked();
     });
 
-    test('should allow customers to select a different color', async () => {
-        await productPage.selectColor('Yellow');
+    test('should allow customers to select a color', async () => {
+        await productPage.selectColor(product.color);
 
-        await expect(productPage.getColorOption('Yellow')).toBeChecked();
+        await expect(productPage.getColorOption(product.color)).toBeChecked();
     });
 
     test('should allow customers to increase product quantity', async () => {
         await productPage.increaseQuantity();
 
-        await expect(productPage.quantityInput).toHaveValue('2');
+        await expect(productPage.quantity).toHaveValue('2');
     });
 
     test('should allow customers to decrease product quantity', async () => {
-
         await productPage.increaseQuantity();
+        await expect(productPage.quantity).toHaveValue('2');
 
         await productPage.decreaseQuantity();
-
-        await expect(productPage.quantityInput).toHaveValue('1');
+        await expect(productPage.quantity).toHaveValue('1');
     });
 
-  test('should add the selected product variant to the cart', async () => {
+    test('should add the selected variant to the cart', async () => {
+        await productPage.selectSize(product.size);
+        await productPage.selectColor(product.color);
 
-    await productPage.selectSize('M');
-    await productPage.selectColor('Yellow');
+        await productPage.addToCart();
 
-    await expect(productPage.getSizeOption('M')).toBeChecked();
-    await expect(productPage.getColorOption('Yellow')).toBeChecked();
-
-    // Add product to cart
-    await productPage.addToCart();
-    
-    await expect(productPage.cartNotification).toBeVisible();
-
-    await expect(productPage.cartProductName).toHaveText(`"Don't Panic" Graphic Tee`);
-
-    // Verify the selected variants is in the cart
-    await expect(productPage.cartProductDetails.nth(0)).toContainText('M');
-    await expect(productPage.cartProductDetails.nth(1)).toContainText('Yellow');
-});
+        // The notification should show the product and the chosen variants
+        await expect(productPage.cartNotification).toBeVisible();
+        await expect(productPage.notificationName).toHaveText(product.name);
+        await expect(productPage.notificationVariants).toContainText([product.size, product.color]);
+    });
 });

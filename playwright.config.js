@@ -3,9 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
 
-  workers: 2,
+  workers: 1,
 
-  fullyParallel: true,
+  fullyParallel: false,
 
   reporter: 'html',
 
@@ -18,6 +18,7 @@ export default defineConfig({
       testMatch: /auth\.setup\.js/,
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         baseURL: process.env.SHOPIFY_STORE_URL,
       },
     },
@@ -28,6 +29,7 @@ export default defineConfig({
       testDir: './tests',
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         baseURL: process.env.SHOPIFY_STORE_URL,
 
         storageState: 'playwright/.auth/shopify.json',

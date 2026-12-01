@@ -2,40 +2,41 @@ export default class CartPage {
     constructor(page) {
         this.page = page;
 
-        // Cart information
-        this.cartTitle = page.locator('.title-wrapper-with-link h1');
-        this.emptyCartMessage = page.locator('.cart__empty-text');
+        // Page content
+        this.title = page.getByRole('heading', { name: 'Your cart' });
+        this.emptyMessage = page.getByText(/your cart is empty/i);
 
         // Cart items
-        this.cartItems = page.locator('.cart-item');
-        this.cartItemName = this.cartItems.locator('.cart-item__name');
-        this.cartItemDetails = this.cartItems.locator('.cart-item__details');
+        this.items = page.locator('.cart-item');
+        this.itemName = this.items.locator('.cart-item__name');
+        this.itemVariants = this.items.locator('.cart-item__details dl .product-option');
 
-        // Product variants
-        this.cartVariantDetails = this.cartItemDetails.locator('dl .product-option');
+        // The theme shows the total twice (mobile and desktop); '.small-hide' is the desktop one
+        this.itemTotal = this.items.locator('.cart-item__totals.small-hide .price--end');
 
         // Quantity
-        this.quantityInput = this.cartItems.locator('.quantity__input');
-        this.increaseQuantityButton = this.cartItems.locator('button[name="plus"]');
-        this.decreaseQuantityButton = this.cartItems.locator('button[name="minus"]');
+        this.quantity = this.items.getByRole('spinbutton');
+        this.plusButton = this.items.getByRole('button', { name: /increase quantity/i });
+        this.minusButton = this.items.getByRole('button', { name: /decrease quantity/i });
 
-        // Remove product
-        this.removeButton = this.cartItems.locator('cart-remove-button a');
-
-        // Product pricing
-        this.productPrice = this.cartItemDetails.locator(':scope > .product-option');
-        this.itemTotal = this.cartItems.locator('.cart-item__totals.small-hide .price--end');
+        // Remove and checkout
+        this.removeButton = this.items.getByRole('link', { name: /remove/i });
+        this.checkoutButton = page.locator('#checkout');
     }
 
     async increaseQuantity() {
-        await this.increaseQuantityButton.click();
+        await this.plusButton.click();
     }
 
     async decreaseQuantity() {
-        await this.decreaseQuantityButton.click();
+        await this.minusButton.click();
     }
 
     async removeItem() {
         await this.removeButton.click();
+    }
+
+    async proceedToCheckout() {
+        await this.checkoutButton.click();
     }
 }
