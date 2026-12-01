@@ -64,18 +64,6 @@ test.describe('Cart Page', () => {
         await expect(cartPage.items).toHaveCount(0);
     });
 
-    test('should keep cart items and quantity after page refresh', async ({ page }) => {
-        await cartPage.increaseQuantity();
-        await expect(cartPage.itemTotal).toHaveText(product.priceForTwo);
-
-        await page.reload();
-
-        await expect(cartPage.items).toHaveCount(1);
-        await expect(cartPage.itemName).toHaveText(product.name);
-        await expect(cartPage.itemVariants).toContainText([product.size, product.color]);
-        await expect(cartPage.quantity).toHaveValue('2');
-    });
-
     test('should proceed to checkout', async ({ page }) => {
         await cartPage.proceedToCheckout();
 

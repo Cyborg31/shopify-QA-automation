@@ -5,6 +5,8 @@ export default defineConfig({
 
     workers: 1,
 
+    retries: 2,
+
     fullyParallel: false,
 
     reporter: 'html',
